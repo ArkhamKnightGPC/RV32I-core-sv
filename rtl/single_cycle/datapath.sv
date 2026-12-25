@@ -1,18 +1,17 @@
 module datapath(
-    input logic clk, ALUControl
+    input logic clk, ALUControl, ImmSrc, DMEM_write_enable
 );
 
 // State elements of RISC-V CPU
 
 logic [31:0] PC, PCNext, instruction, RegFile_read_data1, RegFile_read_data2,
     ALUResult, DMEM_read_data;
-logic RegFile_write_enable, DMEM_write_enable;
+logic RegFile_write_enable;
 logic [6:0] opcode;
 // source (rs1 and rs2) and destination (rd) registers are at the same position in all instruction formats to simplify decoding
 logic [4:0] rs1, rs2, rd;
 logic [2:0] funct3;
-logic [11:0] Itype_imm;
-logic [31:0] Itype_imm_extended, Itype_address;
+logic [31:0] imm_extended;
 
 PC state_PC (
     .clk(clk),
@@ -32,7 +31,6 @@ assign opcode = instruction[6:0];
 assign rs1 = instruction[19:15];
 assign rs2 = instruction[24:20];
 assign rd = instruction[11:7];
-assign Itype_imm = instruction[31:20];
 assign funct3 = instruction[14:12];
 
 RegFile state_RegFile(
@@ -49,21 +47,22 @@ RegFile state_RegFile(
 DMEM state_DMEM(
     .clk(clk),
     .rw_address(ALUResult),
-    .write_data(),
+    .write_data(RegFile_read_data2),
     .write_enable(DMEM_write_enable),
     .read_data(DMEM_read_data)
 );
 
 // Non-state elements
 
-SignExtend #(.IMM_SIZE(12)) Itype_SignExtend(
-    .imm(Itype_imm),
-    .imm_extended(Itype_imm_extended)
+SignExtend Imm_SignExtend(
+    .instruction_imm(instruction[31:20]),
+    .ImmSrc(ImmSrc),
+    .imm_extended(imm_extended)
 );
 
 ALU ALU(
     .SrcA(RegFile_read_data1),
-    .SrcB(Itype_imm_extended),
+    .SrcB(imm_extended),
     .ALUControl(ALUControl),
     .ALUResult(ALUResult)
 );
