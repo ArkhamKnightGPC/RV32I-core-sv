@@ -1,11 +1,14 @@
 module datapath(
-    input logic clk, ALUSrc, ALUControl, ImmSrc, DMEM_write_enable, ResultSrc
+    input logic clk, PCSrc, ALUSrc, ALUControl, DMEM_write_enable, ResultSrc,
+    input logic [1:0] ImmSrc,
+    output logic ALU_Zero
 );
 
 // State elements of RISC-V CPU
 
-logic [31:0] PC, PCNext, instruction, imm_extended, RegFile_read_data1,
-    RegFile_read_data2, RegFile_write_data3, ALU_SrcB, ALUResult, DMEM_read_data;
+logic [31:0] PC, PCPlus4, PCNext, instruction, imm_extended, RegFile_read_data1,
+    RegFile_read_data2, RegFile_write_data3, ALU_SrcB, ALUResult, DMEM_read_data,
+    PCTarget;
 logic RegFile_write_enable;
 logic [6:0] opcode;
 // source (rs1 and rs2) and destination (rd) registers are at the same position in all instruction formats to simplify decoding
@@ -17,7 +20,9 @@ PC state_PC (
     .PCNext(PCNext),
     .PC(PC)
 );
-assign PCNext = PC + 32'd4;
+assign PCPlus4 = PC + 32'd4;
+assign PCTarget = PC + imm_extended; //target address for branch instructions (Btype)
+assign PCNext = (PCSrc == 0) ? PCPlus4 : PCTarget;
 
 IMEM state_IMEM (
     .clk(clk),
@@ -67,6 +72,7 @@ ALU ALU(
     .SrcA(RegFile_read_data1),
     .SrcB(ALU_SrcB),
     .ALUControl(ALUControl),
+    .Zero(ALU_Zero),
     .ALUResult(ALUResult)
 );
 

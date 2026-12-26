@@ -1,6 +1,7 @@
 module ALU (
     input logic [31:0] SrcA, SrcB,
     input logic [2:0] ALUControl,
+    output logic Zero,
     output logic [31:0] ALUResult
 );
 
@@ -11,6 +12,8 @@ module ALU (
 011 OR
 101 SLT
 */
+
+assign Zero = (SrcA == SrcB) ? 1'b1 : 1'b0;
 
 always_comb begin
     case (ALUControl)
