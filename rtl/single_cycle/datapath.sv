@@ -1,7 +1,10 @@
 module datapath(
-    input logic clk, PCSrc, ALUSrc, ALUControl, DMEM_write_enable, ResultSrc,
+    input logic clk, PCSrc, ALUSrc, ALUControl, DMEM_write_enable, ResultSrc, RegFile_write_enable3,
     input logic [1:0] ImmSrc,
-    output logic ALU_Zero
+    output logic ALU_Zero,
+    output logic [6:0] opcode,
+    output logic [2:0] funct3,
+    output logic [6:0] funct7,
 );
 
 // State elements of RISC-V CPU
@@ -9,10 +12,8 @@ module datapath(
 logic [31:0] PC, PCPlus4, PCNext, instruction, imm_extended, RegFile_read_data1,
     RegFile_read_data2, RegFile_write_data3, ALU_SrcB, ALUResult, DMEM_read_data,
     PCTarget;
-logic RegFile_write_enable;
-logic [6:0] opcode;
-// source (rs1 and rs2) and destination (rd) registers are at the same position in all instruction formats to simplify decoding
-logic [4:0] rs1, rs2, rd;
+logic [6:0] opcode, funct7;
+logic [4:0] rs1, rs2, rd; // source (rs1 and rs2) and destination (rd) registers are at the same position in all instruction formats to simplify decoding
 logic [2:0] funct3;
 
 PC state_PC (
@@ -36,6 +37,7 @@ assign rs1 = instruction[19:15];
 assign rs2 = instruction[24:20];
 assign rd = instruction[11:7];
 assign funct3 = instruction[14:12];
+assign funct7 = instruction[31:25];
 
 // Itype uses DMEM_read_data, Rtype uses ALUResult
 assign RegFile_write_data3 = (ResultSrc == 0) ? ALUResult : DMEM_read_data;
@@ -44,7 +46,7 @@ RegFile state_RegFile(
     .read_address1(rs1),
     .read_address2(rs2),
     .write_address3(rd),
-    .write_enable3(RegFile_write_enable),
+    .write_enable3(RegFile_write_enable3),
     .write_data3(RegFile_write_data3),
     .read_data1(RegFile_read_data1),
     .read_data2(RegFile_read_data2)

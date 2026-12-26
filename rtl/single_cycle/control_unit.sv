@@ -1,0 +1,38 @@
+module control_unit(
+    input logic clk, ALU_Zero,
+    input logic [6:0] opcode,
+    input logic [2:0] funct3,
+    input logic [6:0] funct7,
+    output logic PCSrc, ALUSrc, ALUControl, DMEM_write_enable, ResultSrc, RegFile_write_enable3,
+    output logic [1:0] ImmSrc
+);
+
+logic Itype, Stype, Rtype, Btype;
+assign Itype = ~opcode[5];
+assign Stype = (~opcode[6]) & opcode[5] & (~opcode[4]);
+assign Rtype = (~opcode[6]) & opcode[5] & opcode[4];
+assign Btype = opcode[6];
+logic [1:0] ALUOp;
+
+//Main Decoder
+assign RegFile_write_enable3 = Itype | Rtype;
+assign ImmSrc = {Btype, Stype};
+assign ALUSrc = Itype | Stype;
+assign DMEM_write_enable = Stype;
+assign ResultSrc = Itype;
+assign PCSrc = Btype & ALU_Zero;
+
+//ALU Decoder
+logic arith, op_sub, op_slt, op_or; //op_add, op_and (not needed for now...)
+assign ALUOp = {Rtype, Btype};
+assign op_sub = (~ALUOp[1] & ALUOp[0]) | (ALUOp[1] & ~ALUOp[0] & ~funct3[2] & ~funct3[1] & ~funct3[0] & opcode[5] & funct7[5]);
+assign op_slt = ALUOp[1] & ~ALUOp[0] & ~funct3[2] & funct3[1] & ~funct3[0];
+assign op_or = ALUOp[1] & ~ALUOp[0] & funct3[2] & funct3[1] & ~funct3[0];
+
+logic ALUControl_0, ALUControl_1, ALUControl_2;
+assign ALUControl_0 = op_sub | op_slt | op_or;
+assign ALUControl_1 = op_or;
+assign ALUControl_2 = op_slt;
+assign ALUControl = {{ALUControl_2, ALUControl_1}, ALUControl_0};
+
+endmodule: control_unit
