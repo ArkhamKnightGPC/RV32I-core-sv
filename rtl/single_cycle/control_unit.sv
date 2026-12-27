@@ -19,7 +19,7 @@ assign RegFile_write_enable3 = Itype | Rtype;
 assign ImmSrc = {Btype, Stype};
 assign ALUSrc = Itype | Stype;
 assign DMEM_write_enable = Stype;
-assign ResultSrc = Itype;
+assign ResultSrc = Itype & (~opcode[4]); //1 for lw, 0 for addi
 assign PCSrc = Btype & ALU_Zero;
 
 //ALU Decoder

@@ -1,9 +1,35 @@
 # ISA Implementation Status
 
+REFERENCE: [RISC-V Instruction Set Core Instruction Formats](https://www.cs.sfu.ca/~ashriram/Courses/CS295/assets/notebooks/RISCV/RISCV_CARD.pdf)
+
 The architecture defines 3 user-visible state elements:
-- **PC** — the 32-bit program counter;
-- **RegFile** — the general-purpose register file with 32 registers (`x0`–`x31`), each 32 bits wide (`x0` is hardwired to `0`); and
-- **Memory (`IMEM` / `DMEM`)** — the processor instruction and data memories. Addresses are 32 bits and [byte-addressable](https://en.wikipedia.org/wiki/Byte_addressing).
+- the 32-bit program counter **PC**;
+- the general-purpose register file **RegFile** with 32 registers (`x0`–`x31`), each 32 bits wide (`x0` is hardwired to `0`); and
+- the processor instruction and data memories **`IMEM` / `DMEM`**. Addresses are 32 bits and [byte-addressable](https://en.wikipedia.org/wiki/Byte_addressing).
+
+The control unit's decoder tables are shown below.
+
+**Main Decoder Truth Table**
+
+| Instruction | `opcode` | `RegFile_write_enable3` | `ImmSrc` | `ALUSrc` | `DMEM_write_enable` | `ResultSrc` | `PCSrc` | `ALUOp` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `lw` | `0000011` | `1` | `00` | `1` | `0` | `1` | `0` | `00` |
+| `addi` | `0010011` | `1` | `00` | `1` | `0` | `0` | `0` | `00` |
+| `sw` | `0100011` | `0` | `01` | `1` | `1` | `x` | `0` | `00` |
+| `R-type` | `0110011` | `1` | `xx` | `0` | `0` | `0` | `0` | `10` |
+| `beq` | `1100011` | `0` | `10` | `0` | `0` | `x` | `1` | `01` |
+
+**ALU Decoder Truth Table**
+
+| `ALUOp` | `funct3` | `{opcode[5], funct7[5]}` | `ALUControl` | Instruction |
+| :---: | :---: | :---: | :---: | :--- |
+| `00` | `x` | `x` | `000` (add) | `lw`, `sw`, `addi` |
+| `01` | `x` | `x` | `001` (subtract) | `beq` |
+| `10` | `000` | `00`, `01`, `10` | `000` (add) | `add` |
+| `10` | `000` | `11` | `001` (subtract) | `sub` |
+| `10` | `010` | `x` | `101` (set less than) | `slt` |
+| `10` | `110` | `x` | `011` (or) | `or` |
+| `10` | `111` | `x` | `010` (and) | `and` |
 
 ## Table of Contents
 - [R-type Instructions](#r-type-instructions)
@@ -55,6 +81,7 @@ Syntax:
 | opcode | funct3 | instruction | description | supported |
 | :--- | :---: | :---: | :--- | :---: |
 | `000 0011` | `010` | `lw` | Load 32-bit word from memory into `rd` | ✅ |
+| `001 0011` | `000` | `addi`| `rd = rs + imm` | ✅ |
 
 For load instructions, the processor calculates the *effective address* as:
 
