@@ -4,7 +4,7 @@ module datapath(
     output logic ALU_Zero,
     output logic [6:0] opcode,
     output logic [2:0] funct3,
-    output logic [6:0] funct7,
+    output logic [6:0] funct7
 );
 
 // State elements of RISC-V CPU
@@ -12,9 +12,7 @@ module datapath(
 logic [31:0] PC, PCPlus4, PCNext, instruction, imm_extended, RegFile_read_data1,
     RegFile_read_data2, RegFile_write_data3, ALU_SrcB, ALUResult, DMEM_read_data,
     PCTarget;
-logic [6:0] opcode, funct7;
 logic [4:0] rs1, rs2, rd; // source (rs1 and rs2) and destination (rd) registers are at the same position in all instruction formats to simplify decoding
-logic [2:0] funct3;
 
 PC state_PC (
     .clk(clk),
