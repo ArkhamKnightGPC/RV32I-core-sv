@@ -3,3 +3,5 @@ __pycache__/
 sim_build/
 *.xml
 *.elf
+*.vcd
+*.log

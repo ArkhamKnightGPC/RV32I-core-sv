@@ -2,7 +2,7 @@
 
 This repository contains a SystemVerilog implementation of a 32-bit RISC-V (**RV32I**) processor, based on *Digital Design and Computer Architecture: RISC-V Edition* by Harris & Harris.
 
-Three different microarchitectures are supported: single-cycle, multi-cycle and 5-stage pipelined.
+Three different microarchitectures are implemented: single-cycle, multi-cycle and 5-stage pipelined.
 
 ## Repo structure
 
@@ -22,7 +22,7 @@ Three different microarchitectures are supported: single-cycle, multi-cycle and 
 
 ## Verification
 
-Verification is handled using [cocotb](https://www.cocotb.org/) testbenches located under `cocotb_verif/`, which require a simulator such as [Icarus Verilog](https://steveicarus.github.io/iverilog/) or [Verilator](https://verilator.org/).
+To verify each microarchitecture, [cocotb](https://www.cocotb.org/) testbenches are provided under `cocotb_verif/` using [Verilator](https://verilator.org/).
 
 The [Spike](https://github.com/riscv-software-src/riscv-isa-sim) RISC-V ISA simulator is used as a golden model for functional verification. To do this, Spike is added as a [Git Submodule](https://git-scm.com/book/en/v2/Git-Tools-Submodules), to fetch the necessary code run
 
@@ -41,6 +41,8 @@ mkdir build && cd build
 make -j$(nproc)
 make install
 ```
+
+Because support for instructions is added gradually, *.s* programs are used for testing to control exactly which instructions are issued to the CPU.
 
 To provide *.elf* files for Spike, each *.s* program under `sw/` needs to be compiled before running the testbench. To do this, we use the [xPack GNU RISC-V Embedded GCC](https://xpack-dev-tools.github.io/riscv-none-elf-gcc-xpack/) package, a prebuilt version of the RISC-V toolchain to cross-compile C programs. To install, run
 
@@ -69,8 +71,3 @@ Then navigate to the directory for the microarchitecture you want to test and ru
 cd cocotb_verif/single_cycle
 make
 ```
-
-## Links and resources
-
-- [The RISC-V Instruction Set Manual](https://docs.riscv.org/reference/isa/_attachments/riscv-unprivileged.pdf)
-- [SystemVerilog Guide by Zachary Yedidia](https://zyedidia.github.io/notes/sv_guide.pdf)

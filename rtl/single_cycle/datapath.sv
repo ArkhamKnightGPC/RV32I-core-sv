@@ -1,6 +1,7 @@
 module datapath(
-    input logic clk, PCSrc, ALUSrc, ALUControl, DMEM_write_enable, ResultSrc, RegFile_write_enable3,
-    input logic [1:0] ImmSrc,
+    input logic clk, PCSrc, ALUSrc, DMEM_write_enable, RegFile_write_enable3,
+    input logic [1:0] ImmSrc, ResultSrc,
+    input logic [2:0] ALUControl,
     output logic ALU_Zero,
     output logic [6:0] opcode,
     output logic [2:0] funct3,
@@ -24,7 +25,6 @@ assign PCTarget = PC + imm_extended; //target address for branch instructions (B
 assign PCNext = (PCSrc == 0) ? PCPlus4 : PCTarget;
 
 IMEM state_IMEM (
-    .clk(clk),
     .read_address(PC),
     .read_data(instruction)
 );
@@ -63,7 +63,7 @@ DMEM state_DMEM(
 // Non-state elements
 
 SignExtend Imm_SignExtend(
-    .instruction_imm(instruction[31:20]),
+    .instruction_imm(instruction[31:7]),
     .ImmSrc(ImmSrc),
     .imm_extended(imm_extended)
 );

@@ -12,7 +12,7 @@ CLOCK_PERIOD_NS = 20  # 50MHz clock
 
 IMEM_SIZE = 128
 NOP_INSTR = 0x00000013
-SIM_CYCLES = 16
+SIM_CYCLES = 32
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SW_DIR = REPO_ROOT / "sw"
@@ -25,7 +25,6 @@ MEM_MAP = "0x00000000:0x10000"
 COMMIT_REG_RE = re.compile(
     r"core\s+\d+:\s+\d+\s+0x[0-9a-fA-F]+\s+\(0x[0-9a-fA-F]+\)\s+x(\d+)\s+0x([0-9a-fA-F]+)"
 )
-
 
 def load_elf_instructions(elf_path: Path) -> list[int]:
     """Extract 32-bit little-endian instructions from an ELF file's .text section."""
@@ -45,6 +44,7 @@ def load_elf_instructions(elf_path: Path) -> list[int]:
 def write_imem(dut, program: list[int]) -> None:
     """Write a program into IMEM and pad the remaining slots with NOPs."""
     imem = dut.core_datapath.state_IMEM.imem_rom
+
     if len(program) > IMEM_SIZE:
         raise ValueError(
             f"Program has {len(program)} instructions, exceeding IMEM_SIZE={IMEM_SIZE}"
@@ -93,7 +93,7 @@ def get_dut_regfile(dut) -> dict[int, int]:
 
 @cocotb.test()
 async def tests(dut):
-    cocotb.start_soon(Clock(dut.clk, CLOCK_PERIOD_NS, unit="ns").start())
+    cocotb.start_soon(Clock(dut.clk, CLOCK_PERIOD_NS, units="ns").start())
 
     elf_files = sorted(SW_DIR.glob("*.elf"))
     assert elf_files, f"No .elf files found in {SW_DIR}"
@@ -107,10 +107,13 @@ async def tests(dut):
 
         for cycle in range(SIM_CYCLES):
             await RisingEdge(dut.clk)
+
             pc = dut.core_datapath.PC.value
             instr = dut.core_datapath.instruction.value
+
             pc_str = f"{int(pc):#010x}" if pc.is_resolvable else str(pc)
             instr_str = f"{int(instr):#010x}" if instr.is_resolvable else str(instr)
+
             dut._log.info(f"[{elf_file.name}] Cycle {cycle}: PC = {pc_str}, Instr = {instr_str}")
 
         expected_regs = run_spike_expected_regs(elf_file, max_instrs=SIM_CYCLES)

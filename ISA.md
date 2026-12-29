@@ -1,36 +1,8 @@
 # ISA Implementation Status
 
-REFERENCE: [RISC-V Instruction Set Core Instruction Formats](https://www.cs.sfu.ca/~ashriram/Courses/CS295/assets/notebooks/RISCV/RISCV_CARD.pdf)
+REFERENCE: [RISC-V Instruction Set Core Instruction Formats](https://www.cs.sfu.ca/~ashriram/Courses/CS295/assets/notebooks/RISCV/RISCV_CARD.pdf).
 
-The architecture defines 3 user-visible state elements:
-- the 32-bit program counter **PC**;
-- the general-purpose register file **RegFile** with 32 registers (`x0`–`x31`), each 32 bits wide (`x0` is hardwired to `0`); and
-- the processor instruction and data memories **`IMEM` / `DMEM`**. Addresses are 32 bits and [byte-addressable](https://en.wikipedia.org/wiki/Byte_addressing).
-
-The control unit's decoder tables are shown below.
-
-**Main Decoder Truth Table**
-
-| Instruction | `opcode` | `RegFile_write_enable3` | `ImmSrc` | `ALUSrc` | `DMEM_write_enable` | `ResultSrc` | `PCSrc` | `ALUOp` |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `lw` | `000 0011` | `1` | `00` | `1` | `0` | `01` | `0` | `00` |
-| `addi` | `001 0011` | `1` | `00` | `1` | `0` | `00` | `0` | `00` |
-| `sw` | `010 0011` | `0` | `01` | `1` | `1` | `xx` | `0` | `00` |
-| `R-type` | `011 0011` | `1` | `xx` | `0` | `0` | `00` | `0` | `10` |
-| `beq` | `110 0011` | `0` | `10` | `0` | `0` | `xx` | `1` | `01` |
-| `jal` | `110 1111` | `1` | `11` | `1` | `0` | `10` | `1` | `00` |
-
-**ALU Decoder Truth Table**
-
-| `ALUOp` | `funct3` | `{opcode[5], funct7[5]}` | `ALUControl` | Instruction |
-| :---: | :---: | :---: | :---: | :--- |
-| `00` | `x` | `x` | `000` (add) | `lw`, `sw`, `addi` |
-| `01` | `x` | `x` | `001` (subtract) | `beq` |
-| `10` | `000` | `00`, `01`, `10` | `000` (add) | `add` |
-| `10` | `000` | `11` | `001` (subtract) | `sub` |
-| `10` | `010` | `x` | `101` (set less than) | `slt` |
-| `10` | `110` | `x` | `011` (or) | `or` |
-| `10` | `111` | `x` | `010` (and) | `and` |
+This README shows the instructions currently supported in the implemented cores.
 
 ## Table of Contents
 - [R-type Instructions](#r-type-instructions)
@@ -38,8 +10,7 @@ The control unit's decoder tables are shown below.
 - [S-type Instructions](#s-type-instructions)
 - [B-type Instructions](#b-type-instructions)
 - [J-type Instructions](#j-type-instructions)
-
----
+- [Control Unit Decode Tables](#control-unit-decode-tables)
 
 ### R-type Instructions
 
@@ -64,8 +35,6 @@ Syntax:
 | `011 0011` | `110` | `000 0000` | `or` | `rd = rs1 \| rs2` | ✅ |
 | `011 0011` | `111` | `000 0000` | `and` | `rd = rs1 & rs2` | ✅ |
 
----
-
 ### I-type Instructions
 
 Syntax:
@@ -83,14 +52,6 @@ Syntax:
 | `001 0011` | `110` | `ori` | `rd = rs | imm` |
 | `001 0011` | `010` | `slti` | `rd = (rs < imm) ? 1 : 0` (signed) | ✅ |
 
-For load instructions, the processor calculates the *effective address* as:
-
-$$\text{Effective Address} = \text{Reg}[rs1] + \text{SignExt}(imm)$$
-
-Write-back occurs at destination register **rd**.
-
----
-
 ### S-type Instructions
 
 Syntax:
@@ -104,12 +65,6 @@ Syntax:
 | opcode | funct3 | instruction | description | supported |
 | :--- | :---: | :---: | :--- | :---: |
 | `010 0011` | `010` | `sw` | Store 32-bit word from `rs2` into memory | ✅ |
-
-For store instructions, the effective address is calculated the same way:
-
-$$\text{Effective Address} = \text{Reg}[rs1] + \text{SignExt}(imm)$$
-
----
 
 ### B-type Instructions
 
@@ -125,10 +80,6 @@ Syntax:
 | :--- | :---: | :---: | :--- | :---: |
 | `110 0011` | `000` | `beq` | Branch if `Reg[rs1] == Reg[rs2]` | ✅ |
 
-If the branch condition is met, the next program counter is:
-
-$$\text{PCTarget} = \text{PC} + \text{SignExt}(imm)$$
-
 ### J-type Instructions
 
 Syntax:
@@ -139,3 +90,28 @@ Syntax:
 | opcode | instruction | description | supported |
 | :--- | :---: | :--- | :---: |
 | `110 1111` | `jal` | `rd = PC + 4`; `PC = PC + imm` | ✅ |
+
+### Control Unit Decode Tables
+
+**Main Decoder Truth Table**
+
+| Instruction | `opcode` | `RegFile_write_enable3` | `ImmSrc` | `ALUSrc` | `DMEM_write_enable` | `ResultSrc` | `PCSrc` | `ALUOp` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `lw` | `000 0011` | `1` | `00` | `1` | `0` | `01` | `0` | `00` |
+| `addi` | `001 0011` | `1` | `00` | `1` | `0` | `00` | `0` | `00` |
+| `sw` | `010 0011` | `0` | `01` | `1` | `1` | `xx` | `0` | `00` |
+| `R-type` | `011 0011` | `1` | `xx` | `0` | `0` | `00` | `0` | `10` |
+| `beq` | `110 0011` | `0` | `10` | `0` | `0` | `xx` | `1` | `01` |
+| `jal` | `110 1111` | `1` | `11` | `1` | `0` | `10` | `1` | `00` |
+
+**ALU Decoder Truth Table**
+
+| `ALUOp` | `funct3` | `{opcode[5], funct7[5]}` | `ALUControl` | Instruction |
+| :---: | :---: | :---: | :---: | :--- |
+| `00` | `x` | `x` | `000` (add) | `lw`, `sw`, `addi` |
+| `01` | `x` | `x` | `001` (subtract) | `beq` |
+| `10` | `000` | `00`, `01`, `10` | `000` (add) | `add` |
+| `10` | `000` | `11` | `001` (subtract) | `sub` |
+| `10` | `010` | `x` | `101` (set less than) | `slt` |
+| `10` | `110` | `x` | `011` (or) | `or` |
+| `10` | `111` | `x` | `010` (and) | `and` |

@@ -3,8 +3,8 @@
 ROOT_DIR = ../..
 SRC = $(ROOT_DIR)/rtl
 
-SIM ?= icarus
-TOPLEVEL_LANG ?= verilog
+SIM = verilator
+EXTRA_ARGS += --trace --trace-structs
 
 VERILOG_SOURCES += \
 	$(SRC)/common/PC.sv \
@@ -17,17 +17,11 @@ VERILOG_SOURCES += \
 	$(SRC)/single_cycle/control_unit.sv \
 	$(SRC)/single_cycle/core.sv
 
-# COCOTB_TOPLEVEL is the name of the toplevel module in your Verilog or VHDL file
-COCOTB_TOPLEVEL = core
+# TOPLEVEL is the name of the toplevel module in your Verilog or VHDL file
+TOPLEVEL = core
 
-# COCOTB_TEST_MODULES is the basename of the Python test file(s)
-COCOTB_TEST_MODULES = main
-
-# default log level of all "cocotb" Python loggers
-COCOTB_LOG_LEVEL = INFO
-
-# Enable waveform generation
-WAVES = 1
+# MODULE is the basename of the Python test file(s)
+MODULE = main
 
 # include cocotb's make rules to take care of the simulator setup
 include $(shell cocotb-config --makefiles)/Makefile.sim

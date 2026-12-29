@@ -1,7 +1,7 @@
 module DMEM #(parameter SIZE = 128) (
     input logic clk, write_enable,
     input logic [31:0] rw_address, write_data,
-    output logic read_data
+    output logic [31:0] read_data
 );
 
 logic [31:0] dmem_ram [0:SIZE-1];

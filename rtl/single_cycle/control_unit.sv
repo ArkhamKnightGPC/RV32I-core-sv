@@ -3,8 +3,9 @@ module control_unit(
     input logic [6:0] opcode,
     input logic [2:0] funct3,
     input logic [6:0] funct7,
-    output logic PCSrc, ALUSrc, ALUControl, DMEM_write_enable, RegFile_write_enable3,
-    output logic [1:0] ResultSrc, ImmSrc
+    output logic PCSrc, ALUSrc, DMEM_write_enable, RegFile_write_enable3,
+    output logic [1:0] ResultSrc, ImmSrc,
+    output logic [2:0] ALUControl
 );
 
 logic Itype,    // 001 0011

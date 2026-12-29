@@ -17,7 +17,7 @@ assign Stype_imm = { {20{instruction_imm[24]}}, {instruction_imm[24:18], instruc
 assign Btype_imm = { {20{instruction_imm[24]}}, {{instruction_imm[0], instruction_imm[23:18]}, {instruction_imm[4:1], 1'b0}}};
 assign Jtype_imm = { {12{instruction_imm[24]}}, {{instruction_imm[12:5], instruction_imm[13]} , {instruction_imm[23:14], 1'b0}}};
 
-assign imm_extended = (ImmSrc == 00) ? Itype_imm :
-    ( (ImmSrc == 01) ? Stype_imm : ( (ImmSrc == 10) ? Btype_imm : Jtype_imm));
+assign imm_extended = (ImmSrc == 2'b00) ? Itype_imm :
+    ( (ImmSrc == 2'b01) ? Stype_imm : ( (ImmSrc == 2'b10) ? Btype_imm : Jtype_imm));
 
 endmodule: SignExtend
