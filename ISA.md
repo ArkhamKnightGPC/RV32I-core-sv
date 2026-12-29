@@ -82,6 +82,9 @@ Syntax:
 | :--- | :---: | :---: | :--- | :---: |
 | `000 0011` | `010` | `lw` | Load 32-bit word from memory into `rd` | ✅ |
 | `001 0011` | `000` | `addi`| `rd = rs + imm` | ✅ |
+| `001 0011` | `111` | `andi` | `rd = rs & imm` | ✅ |
+| `001 0011` | `110` | `ori` | `rd = rs | imm` |
+| `001 0011` | `010` | `slti` | `rd = (rs < imm) ? 1 : 0` (signed) | ✅ |
 
 For load instructions, the processor calculates the *effective address* as:
 

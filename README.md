@@ -42,7 +42,7 @@ make -j$(nproc)
 make install
 ```
 
-The RISC-V assembly programs under `sw/` need to be compiled before running the testbench. To do this, we use the [xPack GNU RISC-V Embedded GCC](https://xpack-dev-tools.github.io/riscv-none-elf-gcc-xpack/) package, a prebuilt version of the RISC-V toolchain to cross-compile C programs. To install, run
+To provide *.elf* files for Spike, each *.s* program under `sw/` needs to be compiled before running the testbench. To do this, we use the [xPack GNU RISC-V Embedded GCC](https://xpack-dev-tools.github.io/riscv-none-elf-gcc-xpack/) package, a prebuilt version of the RISC-V toolchain to cross-compile C programs. To install, run
 
 ```
 xpm install @xpack-dev-tools/riscv-none-elf-gcc@15.2.0-1.1 --verbose --global
