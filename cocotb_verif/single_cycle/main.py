@@ -102,8 +102,12 @@ async def tests(dut):
         dut._log.info(f"=== Running {elf_file.name} ===")
         program = load_elf_instructions(elf_file)
 
+        dut.rst_n.value = 0
         dut.core_datapath.PC.value = 0
+
         write_imem(dut, program)
+        await RisingEdge(dut.clk)
+        dut.rst_n.value = 1
 
         for cycle in range(SIM_CYCLES):
             await RisingEdge(dut.clk)

@@ -1,5 +1,5 @@
 module control_unit(
-    input logic clk, ALU_Zero,
+    input logic clk, rst_n, ALU_Zero,
     input logic [6:0] opcode,
     input logic [2:0] funct3,
     input logic [6:0] funct7,

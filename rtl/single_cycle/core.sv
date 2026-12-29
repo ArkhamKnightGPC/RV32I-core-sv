@@ -1,5 +1,5 @@
 module core(
-    input logic clk
+    input logic clk, rst_n
 );
 
 logic ALU_Zero;
@@ -12,6 +12,7 @@ logic [2:0] ALUControl;
 
 datapath core_datapath(
     .clk(clk),
+    .rst_n(rst_n),
     .PCSrc(PCSrc),
     .ALUSrc(ALUSrc),
     .ALUControl(ALUControl),
@@ -27,6 +28,7 @@ datapath core_datapath(
 
 control_unit core_control_unit(
     .clk(clk),
+    .rst_n(rst_n),
     .ALU_Zero(ALU_Zero),
     .opcode(opcode),
     .funct3(funct3),

@@ -1,5 +1,5 @@
 module datapath(
-    input logic clk, PCSrc, ALUSrc, DMEM_write_enable, RegFile_write_enable3,
+    input logic clk, rst_n, PCSrc, ALUSrc, DMEM_write_enable, RegFile_write_enable3,
     input logic [1:0] ImmSrc, ResultSrc,
     input logic [2:0] ALUControl,
     output logic ALU_Zero,
@@ -17,6 +17,7 @@ logic [4:0] rs1, rs2, rd; // source (rs1 and rs2) and destination (rd) registers
 
 PC state_PC (
     .clk(clk),
+    .rst_n(rst_n),
     .PCNext(PCNext),
     .PC(PC)
 );
