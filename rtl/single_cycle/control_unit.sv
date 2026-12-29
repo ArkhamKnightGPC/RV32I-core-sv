@@ -3,24 +3,29 @@ module control_unit(
     input logic [6:0] opcode,
     input logic [2:0] funct3,
     input logic [6:0] funct7,
-    output logic PCSrc, ALUSrc, ALUControl, DMEM_write_enable, ResultSrc, RegFile_write_enable3,
-    output logic [1:0] ImmSrc
+    output logic PCSrc, ALUSrc, ALUControl, DMEM_write_enable, RegFile_write_enable3,
+    output logic [1:0] ResultSrc, ImmSrc
 );
 
-logic Itype, Stype, Rtype, Btype;
+logic Itype,    // 001 0011
+    Stype,      // 010 0011
+    Rtype,      // 011 0011
+    Btype,      // 110 0011
+    Jtype;      // 110 1111
 assign Itype = ~opcode[5];
 assign Stype = (~opcode[6]) & opcode[5] & (~opcode[4]);
 assign Rtype = (~opcode[6]) & opcode[5] & opcode[4];
-assign Btype = opcode[6];
+assign Btype = opcode[6] & (~opcode[3]);
+assign Jtype = opcode[6] & opcode[3];
 logic [1:0] ALUOp;
 
 //Main Decoder
-assign RegFile_write_enable3 = Itype | Rtype;
-assign ImmSrc = {Btype, Stype};
-assign ALUSrc = Itype | Stype;
+assign RegFile_write_enable3 = Itype | Rtype | Jtype;
+assign ImmSrc = {Btype | Jtype, Stype | Jtype};
+assign ALUSrc = Itype | Stype | Jtype;
 assign DMEM_write_enable = Stype;
-assign ResultSrc = Itype & (~opcode[4]); //1 for lw, 0 for addi
-assign PCSrc = Btype & ALU_Zero;
+assign ResultSrc = { Jtype , Itype & (~opcode[4])}; //1 for lw, 0 for addi
+assign PCSrc = (Btype & ALU_Zero) | Jtype;
 
 //ALU Decoder
 logic arith, op_sub, op_slt, op_or; //op_add, op_and (not needed for now...)

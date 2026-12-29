@@ -37,8 +37,10 @@ assign rd = instruction[11:7];
 assign funct3 = instruction[14:12];
 assign funct7 = instruction[31:25];
 
-// Itype uses DMEM_read_data, Rtype uses ALUResult
-assign RegFile_write_data3 = (ResultSrc == 0) ? ALUResult : DMEM_read_data;
+// Itype uses DMEM_read_data, Rtype uses ALUResult, Jtype uses PCPlus4
+assign RegFile_write_data3 = (ResultSrc == 00) ? ALUResult :
+ ( (ResultSrc == 01) ? DMEM_read_data : PCPlus4);
+
 RegFile state_RegFile(
     .clk(clk),
     .read_address1(rs1),

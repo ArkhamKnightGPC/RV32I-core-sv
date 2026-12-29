@@ -13,11 +13,12 @@ The control unit's decoder tables are shown below.
 
 | Instruction | `opcode` | `RegFile_write_enable3` | `ImmSrc` | `ALUSrc` | `DMEM_write_enable` | `ResultSrc` | `PCSrc` | `ALUOp` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `lw` | `0000011` | `1` | `00` | `1` | `0` | `1` | `0` | `00` |
-| `addi` | `0010011` | `1` | `00` | `1` | `0` | `0` | `0` | `00` |
-| `sw` | `0100011` | `0` | `01` | `1` | `1` | `x` | `0` | `00` |
-| `R-type` | `0110011` | `1` | `xx` | `0` | `0` | `0` | `0` | `10` |
-| `beq` | `1100011` | `0` | `10` | `0` | `0` | `x` | `1` | `01` |
+| `lw` | `000 0011` | `1` | `00` | `1` | `0` | `01` | `0` | `00` |
+| `addi` | `001 0011` | `1` | `00` | `1` | `0` | `00` | `0` | `00` |
+| `sw` | `010 0011` | `0` | `01` | `1` | `1` | `xx` | `0` | `00` |
+| `R-type` | `011 0011` | `1` | `xx` | `0` | `0` | `00` | `0` | `10` |
+| `beq` | `110 0011` | `0` | `10` | `0` | `0` | `xx` | `1` | `01` |
+| `jal` | `110 1111` | `1` | `11` | `1` | `0` | `10` | `1` | `00` |
 
 **ALU Decoder Truth Table**
 
@@ -34,11 +35,9 @@ The control unit's decoder tables are shown below.
 ## Table of Contents
 - [R-type Instructions](#r-type-instructions)
 - [I-type Instructions](#i-type-instructions)
-  - [Data Transfer (Loads)](#data-transfer-loads)
 - [S-type Instructions](#s-type-instructions)
-  - [Data Transfer (Stores)](#data-transfer-stores)
 - [B-type Instructions](#b-type-instructions)
-  - [Branch Instructions](#branch-instructions)
+- [J-type Instructions](#j-type-instructions)
 
 ---
 
@@ -76,8 +75,6 @@ Syntax:
 - **rd** = `I[11:7]`
 - **opcode** = `I[6:0]`
 
-#### Data Transfer (Loads)
-
 | opcode | funct3 | instruction | description | supported |
 | :--- | :---: | :---: | :--- | :---: |
 | `000 0011` | `010` | `lw` | Load 32-bit word from memory into `rd` | ✅ |
@@ -104,8 +101,6 @@ Syntax:
 - **imm[4:0]** = `I[11:7]`
 - **opcode** = `I[6:0]`
 
-#### Data Transfer (Stores)
-
 | opcode | funct3 | instruction | description | supported |
 | :--- | :---: | :---: | :--- | :---: |
 | `010 0011` | `010` | `sw` | Store 32-bit word from `rs2` into memory | ✅ |
@@ -126,8 +121,6 @@ Syntax:
 - **imm[4:1\|11]** = `I[11:7]`
 - **opcode** = `I[6:0]`
 
-#### Branch Instructions
-
 | opcode | funct3 | instruction | description | supported |
 | :--- | :---: | :---: | :--- | :---: |
 | `110 0011` | `000` | `beq` | Branch if `Reg[rs1] == Reg[rs2]` | ✅ |
@@ -135,3 +128,14 @@ Syntax:
 If the branch condition is met, the next program counter is:
 
 $$\text{PCTarget} = \text{PC} + \text{SignExt}(imm)$$
+
+### J-type Instructions
+
+Syntax:
+- **imm[20\|10:1\|11\|19:12]** = `I[31:12]`
+- **rd** = `I[11:7]`
+- **opcode** = `I[6:0]`
+
+| opcode | instruction | description | supported |
+| :--- | :---: | :--- | :---: |
+| `110 1111` | `jal` | `rd = PC + 4`; `PC = PC + imm` | ✅ |
