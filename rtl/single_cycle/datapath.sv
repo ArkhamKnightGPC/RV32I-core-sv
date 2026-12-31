@@ -70,7 +70,7 @@ SignExtend Imm_SignExtend(
 );
 
 // Itype and Stype use imm_extended, Rtype uses RegFile_read_data2
-assign ALU_SrcB = (ALUControl == 0) ? RegFile_read_data2 : imm_extended;
+assign ALU_SrcB = (ALUSrc == 0) ? RegFile_read_data2 : imm_extended;
 ALU ALU(
     .SrcA(RegFile_read_data1),
     .SrcB(ALU_SrcB),

@@ -27,19 +27,20 @@ assign RegFile_write_enable3 = Itype | Rtype | Jtype | Utype;
 assign ImmSrc = {Utype, Btype | Jtype, Stype | Jtype};
 assign ALUSrc = Itype | Stype | Jtype | Utype;
 assign DMEM_write_enable = Stype;
-assign ResultSrc = { Jtype , (Itype & (~opcode[4])) | Utype}; //01 for lw/lui, 00 for addi
+assign ResultSrc = { Jtype , (Itype & (~opcode[4])) }; //01 for lw, 00 for addi
 assign PCSrc = (Btype & ALU_Zero) | Jtype;
 
 //ALU Decoder
-logic arith, op_sub, op_slt, op_or; //op_add, op_and (not needed for now...)
+logic arith, op_sub, op_slt, op_or, op_and;
 assign ALUOp = {Rtype, Btype};
 assign op_sub = (~ALUOp[1] & ALUOp[0]) | (ALUOp[1] & ~ALUOp[0] & ~funct3[2] & ~funct3[1] & ~funct3[0] & opcode[5] & funct7[5]);
 assign op_slt = ALUOp[1] & ~ALUOp[0] & ~funct3[2] & funct3[1] & ~funct3[0];
 assign op_or = ALUOp[1] & ~ALUOp[0] & funct3[2] & funct3[1] & ~funct3[0];
+assign op_and = ALUOp[1] & ~ALUOp[0] & funct3[2] & funct3[1] & funct3[0];
 
 logic ALUControl_0, ALUControl_1, ALUControl_2;
 assign ALUControl_0 = op_sub | op_slt | op_or;
-assign ALUControl_1 = op_or;
+assign ALUControl_1 = op_or | op_and;
 assign ALUControl_2 = op_slt;
 assign ALUControl = {{ALUControl_2, ALUControl_1}, ALUControl_0};
 

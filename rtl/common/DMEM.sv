@@ -8,7 +8,7 @@ module DMEM #(parameter SIZE = 128) (
 logic [31:0] dmem_ram [0:SIZE-1];
 
 logic [$clog2(SIZE)-1:0] word_addr;
-assign word_addr = rw_address[$clog2(SIZE)+1:2];
+assign word_addr = rw_address[$clog2(SIZE)-1:0];
 
 always_ff @(posedge clk) begin
     if (write_enable)
