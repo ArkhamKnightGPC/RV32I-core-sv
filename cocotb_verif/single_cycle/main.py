@@ -19,9 +19,6 @@ SW_DIR = REPO_ROOT / "sw"
 SPIKE_BIN = REPO_ROOT / "spike" / "build" / "install" / "bin" / "spike"
 OBJCOPY_BIN = "riscv64-unknown-elf-objcopy"
 
-# linker script's memory base & size
-MEM_MAP = "0x00000000:0x10000"
-
 COMMIT_REG_RE = re.compile(
     r"core\s+\d+:\s+\d+\s+0x[0-9a-fA-F]+\s+\(0x[0-9a-fA-F]+\)\s+x(\d+)\s+0x([0-9a-fA-F]+)"
 )
@@ -62,7 +59,7 @@ def run_spike_expected_regs(elf_path: Path, max_instrs: int) -> dict[int, int]:
     cmd = [
         str(SPIKE_BIN),
         "--isa=rv32i",
-        f"-m{MEM_MAP}",
+        "--pc=0x80000000",
         "--log-commits",
         f"--instructions={max_instrs}",
         str(elf_path),
