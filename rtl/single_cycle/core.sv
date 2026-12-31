@@ -7,8 +7,8 @@ logic [6:0] opcode;
 logic [2:0] funct3;
 logic [6:0] funct7;
 logic PCSrc, ALUSrc, DMEM_write_enable, RegFile_write_enable3;
-logic [1:0] ImmSrc, ResultSrc;
-logic [2:0] ALUControl;
+logic [1:0] ResultSrc;
+logic [2:0] ALUControl, ImmSrc;
 
 datapath core_datapath(
     .clk(clk),

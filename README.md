@@ -63,7 +63,7 @@ The tables below (adapted from [Andrew Waterman's thesis](https://escholarship.o
 | `xori rd, rs1, imm[11:0]` | I | Bitwise XOR with immediate | ✅ | ⏳ | ⏳ |
 | `slti rd, rs1, imm[11:0]` | I | Set if less than immediate (signed) | ✅ | ⏳ | ⏳ |
 | `sltiu rd, rs1, imm[11:0]` | I | Set if less than immediate (unsigned) | ⏳ | ⏳ | ⏳ |
-| `lui rd, imm[31:12]` | U | Load upper immediate | ⏳ | ⏳ | ⏳ |
+| `lui rd, imm[31:12]` | U | Load upper immediate | ✅ | ⏳ | ⏳ |
 | `auipc rd, imm[31:12]` | U | Add upper immediate to `pc` | ⏳ | ⏳ | ⏳ |
 
 ### Memory access instructions

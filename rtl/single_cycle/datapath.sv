@@ -1,7 +1,7 @@
 module datapath(
     input logic clk, rst_n, PCSrc, ALUSrc, DMEM_write_enable, RegFile_write_enable3,
-    input logic [1:0] ImmSrc, ResultSrc,
-    input logic [2:0] ALUControl,
+    input logic [1:0] ResultSrc,
+    input logic [2:0] ALUControl, ImmSrc,
     output logic ALU_Zero,
     output logic [6:0] opcode,
     output logic [2:0] funct3,
