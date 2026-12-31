@@ -15,11 +15,12 @@ around:
     slt  x4, x7, x6     # x4 = (x7 < x6) ? 1 : 0 = (3 < 13) ? 1 : 0 = 1 (Set Less Than)
     add  x7, x4, x5     # x7 = x4 + x5 = 1 + 4 = 5 (Add registers)
     sub  x7, x7, x2     # x7 = x7 - x2 = 5 - 5 = 0 (Subtract registers)
-    sw   x7, 84(x0)     # mem[84] = x7 = 0 (Store Word)
-    lw   x2, 84(x0)     # x2 = mem[84] = 0 (Load Word)
+    lui  x10, 0x80000   # x10 = 0x80000000 (RAM base address must be above Spike's boot ROM)
+    sw   x7, 84(x10)    # mem[0x80000054] = x7 = 0 (Store Word)
+    lw   x2, 84(x10)    # x2 = mem[0x80000054] = 0 (Load Word)
     beq  x2, x7, end    # If x2 == x7 (0 == 0), branch to 'end' (Offset = +8 bytes)
     addi x5, x0, 1      # x5 = 1 (Bypassed by branch)
 
 end:
     addi x2, x0, 7      # x2 = 7
-    sw   x2, 84(x0)     # mem[84] = x2 = 7 (Store Word indicating success)
+    sw   x2, 84(x10)    # mem[0x80000054] = x2 = 7 (Store Word indicating success)
