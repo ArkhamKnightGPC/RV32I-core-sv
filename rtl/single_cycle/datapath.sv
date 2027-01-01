@@ -18,6 +18,7 @@ logic [4:0] rs1, rs2, rd; // source (rs1 and rs2) and destination (rd) registers
 PC state_PC (
     .clk(clk),
     .rst_n(rst_n),
+    .clk_en(1'b1),
     .PCNext(PCNext),
     .PC(PC)
 );
@@ -39,8 +40,8 @@ assign funct3 = instruction[14:12];
 assign funct7 = instruction[31:25];
 
 // Itype uses DMEM_read_data, Rtype uses ALUResult, Jtype uses PCPlus4
-assign RegFile_write_data3 = (ResultSrc == 00) ? ALUResult :
- ( (ResultSrc == 01) ? DMEM_read_data : PCPlus4);
+assign RegFile_write_data3 = (ResultSrc == 2'b00) ? ALUResult :
+ ( (ResultSrc == 2'b01) ? DMEM_read_data : PCPlus4);
 
 RegFile state_RegFile(
     .clk(clk),

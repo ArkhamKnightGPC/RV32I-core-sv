@@ -4,6 +4,8 @@ This repository contains a SystemVerilog implementation of a 32-bit RISC-V (**RV
 
 Three different microarchitectures are implemented: single-cycle, multi-cycle and 5-stage pipelined.
 
+Platform-independent models for the memory modules are provided for simulation purposes. The single-cycle microarchitecture implements separate data and instruction memory modules (DMEM and IMEM). The multi-cycle and pipelined microarchitectures implement only one RAM module (DMEM) that stores both instructions and data.
+
 **References**
 
 - [The RISC-V Instruction Set Manual](https://docs.riscv.org/reference/isa/_attachments/riscv-unprivileged.pdf)
@@ -38,7 +40,7 @@ Three different microarchitectures are implemented: single-cycle, multi-cycle an
 
 ## Implementation status
 
-The tables below (adapted from [Andrew Waterman's thesis](https://escholarship.org/content/qt7zj0b3m7/qt7zj0b3m7.pdf)) shows the instructions currently supported in each of the implemented microarchitectures (single-cycle, multi-cycle, pipelined). The goal of this project is to support the 39 instructions in the unprivileged RV32I base ISA in all three microarchitectures.
+The tables below (adapted from [Andrew Waterman's thesis](https://escholarship.org/content/qt7zj0b3m7/qt7zj0b3m7.pdf)) show the instructions currently supported in each of the implemented microarchitectures (single-cycle, multi-cycle, pipelined). The goal of this project is to support the 39 instructions in the unprivileged RV32I base ISA in all three microarchitectures.
 
 ### Computational instructions
 

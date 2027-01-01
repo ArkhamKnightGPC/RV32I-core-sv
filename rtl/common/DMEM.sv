@@ -4,7 +4,9 @@ module DMEM #(parameter SIZE = 128) (
     output logic [31:0] read_data
 );
 
-// small SIZE chosen to reduce footprint in Verilator simulations => assume memory address space is circular!
+// 1) small SIZE chosen to reduce footprint in Verilator simulations
+// 2) to keep the programs' address space disjoint from the Spike BOOTROM addresses, PC values are large
+// SOLUTION: memory address space is circular!
 logic [31:0] dmem_ram [0:SIZE-1];
 
 logic [$clog2(SIZE)-1:0] word_addr;
